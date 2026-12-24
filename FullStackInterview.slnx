@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FullStackInterview.Api/FullStackInterview.Api.csproj" />
+    <Project Path="src/FullStackInterview.Domain/FullStackInterview.Domain.csproj" />
+    <Project Path="src/FullStackInterview.Infrastructure/FullStackInterview.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FullStackInterview.IntegrationTests/FullStackInterview.IntegrationTests.csproj" />
+    <Project Path="tests/FullStackInterview.UnitTests/FullStackInterview.UnitTests.csproj" />
+  </Folder>
+</Solution>

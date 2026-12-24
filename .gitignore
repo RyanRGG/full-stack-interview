@@ -1,0 +1,19 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+node_modules/
+dist/
+*.tsbuildinfo
+TestResults/
+# Built SPA, produced by `npm run build`
+src/FullStackInterview.Api/wwwroot/
+# Local database and development mail
+App_Data/
+# Playwright
+test-results/
+playwright-report/
+.env
+.env.*
+!.env.example
