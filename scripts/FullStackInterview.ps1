@@ -30,18 +30,4 @@ while (Get-PortOwner) {
     Start-Sleep -Milliseconds 200
 }
 
-# dev.ps1 keeps this window busy, so a background job opens the browser once both halves answer.
-$browser = Start-Job {
-    $deadline = (Get-Date).AddMinutes(2)
-    foreach ($url in 'http://localhost:5080/health/ready', 'http://localhost:5173') {
-        while ($true) {
-            try { $null = Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 5; break }
-            catch { if ((Get-Date) -gt $deadline) { return } }
-            Start-Sleep -Milliseconds 500
-        }
-    }
-    Start-Process 'http://localhost:5173'
-}
-
-try { & (Join-Path $PSScriptRoot 'dev.ps1') }
-finally { Remove-Job $browser -Force }
+& (Join-Path $PSScriptRoot 'dev.ps1') -OpenBrowser
