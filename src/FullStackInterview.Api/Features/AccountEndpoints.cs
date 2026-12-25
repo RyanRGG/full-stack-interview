@@ -87,6 +87,8 @@ public static class AccountEndpoints
                 u.Profile.OnboardedAt,
                 u.Profile.UpdatedAt,
             },
+            Bookmarks = db.Bookmarks.Where(b => b.UserId == u.Id).OrderBy(b => b.Question!.Key)
+                .Select(b => new { Question = b.Question!.Key, b.CreatedAt }).ToList(),
         }).SingleOrDefaultAsync(cancellationToken);
         if (data is null)
         {
@@ -98,7 +100,7 @@ public static class AccountEndpoints
             JsonSerializer.SerializeToUtf8Bytes(data, options), "application/json", "fullstackinterview-data.json");
     }
 
-    // Profile, track choices, roles and logins are removed with the account by cascading foreign keys.
+    // Profile, track choices, bookmarks, roles and logins are removed with the account by cascading foreign keys.
     private static async Task<IResult> Delete(
         DeleteAccountRequest request, ClaimsPrincipal principal,
         UserManager<AppUser> users, SignInManager<AppUser> signIn)

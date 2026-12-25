@@ -1,4 +1,4 @@
-import type { Level } from './api'
+import type { Dialect, Format, Level, Status } from './api'
 
 export const levels: { value: Level; name: string; detail: string }[] = [
   { value: 'junior', name: 'Junior', detail: 'Core concepts and simple, correct solutions' },
@@ -34,3 +34,30 @@ export function formatMinutes(minutes: number) {
   const parts = [hours && `${hours} ${hours === 1 ? 'hour' : 'hours'}`, rest && `${rest} minutes`]
   return parts.filter(Boolean).join(' ')
 }
+
+export const levelName = (level: Level) => levels.find((item) => item.value === level)?.name ?? level
+
+export const formats: Record<Format, string> = {
+  singleChoice: 'Single choice',
+  multipleChoice: 'Multiple choice',
+  codeReading: 'Code reading',
+  debugging: 'Debugging',
+  written: 'Written answer',
+}
+
+export const dialects: Record<Dialect, string> = {
+  standard: 'Standard SQL',
+  postgresql: 'PostgreSQL',
+  tsql: 'SQL Server (T-SQL)',
+}
+
+export const statuses: Record<Status, string> = {
+  draft: 'Draft',
+  inReview: 'In review',
+  published: 'Published',
+  archived: 'Archived',
+}
+
+export const difficultyName = (difficulty: number) => `Difficulty ${difficulty} of 5`
+
+export const count = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`

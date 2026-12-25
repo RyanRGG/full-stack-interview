@@ -2,8 +2,9 @@
 
 Mobile-first interview preparation for software engineers: C#/.NET, JavaScript, TypeScript and SQL.
 
-**Status: Phase 1 of 9.** Accounts, onboarding, dashboard, curriculum outline and settings work. Questions,
-practice, coding, mock interviews and progress are not built; the app labels them as not available yet.
+**Status: Phase 2 of 9.** Accounts, onboarding, settings, and a question bank with search, bookmarks and an admin review
+workflow. Learners see questions only after a person publishes them. Practice, coding, mock interviews and progress are
+not built; the app labels them as not available yet.
 See [docs/product-roadmap.md](docs/product-roadmap.md).
 
 ## Run it
@@ -33,6 +34,18 @@ dotnet run -- grant-admin you@example.com     # or revoke-admin
 ```
 
 The person must then sign in again.
+
+## Add questions
+
+Run these from `src/FullStackInterview.Api`, or use **Admin → Import questions** in the app:
+
+```powershell
+dotnet run -- migrate
+dotnet run -- import-questions ../../content/questions   # add --dry-run to only check
+```
+
+Imported questions are drafts. Review and publish them under **Admin**. The question files are not in Git; see
+[docs/content-format.md](docs/content-format.md).
 
 ## Test
 

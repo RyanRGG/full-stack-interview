@@ -18,6 +18,7 @@ export interface Topic {
   name: string
   subtrack: string | null
   tier: 'fundamental' | 'advanced'
+  questions: number
 }
 
 export interface Skill {
@@ -27,12 +28,119 @@ export interface Skill {
   topics: Topic[]
 }
 
+export type Format = 'singleChoice' | 'multipleChoice' | 'codeReading' | 'debugging' | 'written'
+export type Dialect = 'standard' | 'postgresql' | 'tsql'
+export type Status = 'draft' | 'inReview' | 'published' | 'archived'
+export type Origin = 'human' | 'aiDraft'
+
+export interface Page<T> {
+  items: T[]
+  total: number
+  page: number
+  pageSize: number
+}
+
+interface QuestionFacts {
+  key: string
+  title: string
+  track: string
+  subtrack: string | null
+  level: Level
+  difficulty: number
+  format: Format
+  dialect: Dialect | null
+  bookmarked: boolean
+}
+
+export interface QuestionRow extends QuestionFacts {
+  topic: string
+}
+
+/** A question before its answer is revealed. The server sends no key with it. */
+export interface StudyQuestion extends QuestionFacts {
+  version: number
+  topic: { slug: string; name: string }
+  runtime: string | null
+  prompt: string
+  hint: string | null
+  options: string[]
+  tags: string[]
+  prerequisites: { slug: string; name: string }[]
+}
+
+export interface Reference {
+  title: string
+  url: string
+}
+
+export interface RevealedAnswer {
+  options: { correct: boolean; rationale: string | null }[]
+  rubric: string[]
+  answer: string | null
+  explanation: string
+  references: Reference[]
+}
+
+/** Question content as administrators edit it. The names match the import format. */
+export interface QuestionContent {
+  topic: string | null
+  level: Level | null
+  difficulty: number | null
+  format: Format | null
+  dialect: Dialect | null
+  runtime: string | null
+  origin: Origin | null
+  title: string | null
+  prompt: string | null
+  hint: string | null
+  options: { text: string | null; correct: boolean; rationale: string | null }[]
+  rubric: (string | null)[]
+  answer: string | null
+  explanation: string | null
+  tags: string[]
+  prerequisites: string[]
+  references: Reference[]
+}
+
+export interface AdminQuestionRow {
+  key: string
+  title: string
+  track: string
+  topic: string
+  origin: Origin
+  publishedVersion: number | null
+  openVersion: number | null
+  openStatus: Status | null
+}
+
+export interface AdminVersion {
+  number: number
+  status: Status
+  revision: number
+  content: QuestionContent
+  events: { action: string; by: string | null; at: string }[]
+}
+
+export interface AdminQuestion {
+  key: string
+  versions: AdminVersion[]
+}
+
+export interface ImportReport {
+  dryRun: boolean
+  created: string[]
+  newVersions: string[]
+  unchanged: string[]
+  errors: { location: string; id: string | null; field: string; message: string }[]
+}
+
 export interface AdminSummary {
   accounts: number
   confirmedAccounts: number
   onboardedAccounts: number
-  tracks: number
-  topics: number
+  drafts: number
+  inReview: number
+  published: { name: string; published: number }[]
 }
 
 export type FieldErrors = Record<string, string | undefined>
@@ -41,12 +149,15 @@ export class ApiError extends Error {
   readonly status: number
   readonly code?: string
   readonly fields: FieldErrors
+  /** The whole response, for the few callers that need more than a message. */
+  readonly body: unknown
 
-  constructor(status: number, message: string, code?: string, fields: FieldErrors = {}) {
+  constructor(status: number, message: string, code?: string, fields: FieldErrors = {}, body?: unknown) {
     super(message)
     this.status = status
     this.code = code
     this.fields = fields
+    this.body = body
   }
 }
 
@@ -65,8 +176,9 @@ export async function getSession(): Promise<SessionUser | null> {
 }
 
 export const get = <T>(path: string) => send<T>('GET', path)
-export const post = (path: string, body: object = {}) => change<undefined>('POST', path, body)
+export const post = <T = undefined>(path: string, body: object = {}) => change<T>('POST', path, body)
 export const put = <T>(path: string, body: object) => change<T>('PUT', path, body)
+export const remove = (path: string) => change<undefined>('DELETE', path, {})
 
 async function change<T>(method: string, path: string, body: object): Promise<T> {
   if (!csrfToken) await getSession()
@@ -97,7 +209,7 @@ async function send<T>(method: string, path: string, body?: object): Promise<T> 
 
   const problem: Problem = isJson ? await response.json().catch(() => ({})) : {}
   const fields = Object.fromEntries(Object.entries(problem.errors ?? {}).map(([key, list]) => [key, list[0]]))
-  throw new ApiError(response.status, messageFor(response.status, problem), problem.code, fields)
+  throw new ApiError(response.status, messageFor(response.status, problem), problem.code, fields, problem)
 }
 
 function messageFor(status: number, problem: Problem) {

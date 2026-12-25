@@ -13,7 +13,10 @@ namespace FullStackInterview.IntegrationTests;
 
 public sealed class SqliteAppTests(SqliteFixture fixture) : AppTests(fixture), IClassFixture<SqliteFixture>;
 
-public sealed class PostgresAppTests(PostgresFixture fixture) : AppTests(fixture), IClassFixture<PostgresFixture>;
+public sealed class PostgresAppTests : AppTests, IClassFixture<PostgresFixture>
+{
+    public PostgresAppTests(PostgresFixture fixture) : base(fixture) => PostgresFixture.SkipWithoutServer();
+}
 
 /// <summary>Every test here runs once per database provider.</summary>
 public abstract class AppTests(AppFixture fixture)
@@ -65,7 +68,7 @@ public abstract class AppTests(AppFixture fixture)
         ];
         Assert.Equal(expected, open);
 
-        foreach (var path in new[] { "/api/profile", "/api/skills", "/api/account/export", "/api/admin/summary" })
+        foreach (var path in new[] { "/api/profile", "/api/skills", "/api/questions", "/api/admin/questions", "/api/account/export", "/api/admin/summary" })
         {
             await Expect(HttpStatusCode.Unauthorized, NewClient().Http.GetAsync(path, TestContext.Current.CancellationToken));
         }
@@ -123,7 +126,7 @@ public abstract class AppTests(AppFixture fixture)
         await Expect(HttpStatusCode.NoContent, client.LoginAsync(email));
         Assert.True((await client.SessionAsync()).GetProperty("user").GetProperty("isAdmin").GetBoolean());
         var summary = await client.Http.GetFromJsonAsync<JsonElement>("/api/admin/summary", TestContext.Current.CancellationToken);
-        Assert.Equal(4, summary.GetProperty("tracks").GetInt32());
+        Assert.Equal(4, summary.GetProperty("published").GetArrayLength());
 
         await SetAdmin(false);
         await Expect(HttpStatusCode.Unauthorized, client.Http.GetAsync("/api/admin/summary", TestContext.Current.CancellationToken));

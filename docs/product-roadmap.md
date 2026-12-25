@@ -6,9 +6,9 @@ FullStackInterview.
 
 | Phase | Focus | Status |
 |---|---|---|
-| 1 | Accounts, onboarding, dashboard | Built, awaiting owner review |
-| 2 | Curriculum management and question bank | Next |
-| 3 | Practice and assessments (first MVP release) | Not started |
+| 1 | Accounts, onboarding, dashboard | Built |
+| 2 | Curriculum management and question bank | Built. **Editorial review pending:** 48 AI drafts, 0 approved by a person |
+| 3 | Practice and assessments (first MVP release) | Next |
 | 4 | Coding and SQL runner, off until its isolation is reviewed | Not started |
 | 5 | Progress analytics and study plan | Not started |
 | 6 | AI mock interviews | Not started |

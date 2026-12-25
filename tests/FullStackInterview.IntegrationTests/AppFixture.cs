@@ -21,7 +21,7 @@ public abstract class AppFixture : IAsyncLifetime
     protected abstract Task DropDatabaseAsync();
     private string ConnectionString { get; set; } = "";
 
-    public async ValueTask InitializeAsync()
+    public virtual async ValueTask InitializeAsync()
     {
         ConnectionString = await CreateDatabaseAsync();
         App = StartApp();
@@ -73,9 +73,15 @@ public sealed class PostgresFixture : AppFixture
     private readonly string _name = $"fsi_test_{Guid.NewGuid():N}";
     protected override string Provider => "Postgres";
 
+    /// <summary>Call from the test class constructor. xUnit reports a skip inside a fixture as a failure.</summary>
+    public static void SkipWithoutServer() =>
+        Assert.SkipWhen(string.IsNullOrEmpty(Server), "FSI_TEST_POSTGRES is not set, so PostgreSQL was not tested.");
+
+    public override ValueTask InitializeAsync() =>
+        string.IsNullOrEmpty(Server) ? ValueTask.CompletedTask : base.InitializeAsync();
+
     protected override async Task<string> CreateDatabaseAsync()
     {
-        Assert.SkipWhen(string.IsNullOrEmpty(Server), "FSI_TEST_POSTGRES is not set, so PostgreSQL was not tested.");
         await ExecuteAsync($"CREATE DATABASE {_name}");
         return new NpgsqlConnectionStringBuilder(Server) { Database = _name }.ConnectionString;
     }
@@ -102,6 +108,9 @@ public sealed class TestApp(string provider, string connectionString, int authRe
         builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("ConnectionStrings:Default", connectionString);
         builder.UseSetting("RateLimiting:AuthRequestsPerMinute", authRequestsPerMinute.ToString());
+        builder.UseSetting("Logging:LogLevel:Default", "Error");
+        builder.UseSetting("Logging:LogLevel:Microsoft.AspNetCore", "Error");
+        builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore", "Error");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEmailSender>(Email);

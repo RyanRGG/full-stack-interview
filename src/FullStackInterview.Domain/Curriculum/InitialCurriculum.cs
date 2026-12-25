@@ -1,6 +1,6 @@
 namespace FullStackInterview.Domain.Curriculum;
 
-/// <summary>The four launch tracks. Taxonomy only: questions arrive in Phase 2.</summary>
+/// <summary>The four launch tracks. Taxonomy only: questions are imported separately.</summary>
 public static class InitialCurriculum
 {
     public static IReadOnlyList<Skill> Create() =>

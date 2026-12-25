@@ -81,6 +81,7 @@ api.MapAuthEndpoints();
 api.MapAccountEndpoints();
 api.MapProfileEndpoints();
 api.MapSkillEndpoints();
+api.MapQuestionEndpoints();
 api.MapAdminEndpoints();
 api.Map("/{**path}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound)).AllowAnonymous();
 

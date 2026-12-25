@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FullStackInterview question import, version 1",
+  "description": "The app repeats these checks and adds those that need its database: topics exist and match their track, and versions follow in order. See docs/content-format.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "questions"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "questions": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/question" } }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "version", "reviewState", "origin", "track", "topic", "level", "difficulty", "format",
+        "title", "prompt", "explanation"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug", "maxLength": 80 },
+        "version": { "type": "integer", "minimum": 1 },
+        "reviewState": { "const": "draft" },
+        "origin": { "enum": ["human", "aiDraft"] },
+        "track": { "enum": ["csharp-dotnet", "javascript", "typescript", "sql"] },
+        "topic": { "$ref": "#/$defs/slug" },
+        "level": { "enum": ["junior", "mid", "senior", "staff"] },
+        "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "format": { "enum": ["singleChoice", "multipleChoice", "codeReading", "debugging", "written"] },
+        "dialect": { "enum": ["standard", "postgresql", "tsql"] },
+        "runtime": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 6000 },
+        "hint": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+              "correct": { "type": "boolean" },
+              "rationale": { "type": "string", "minLength": 1, "maxLength": 1000 }
+            }
+          }
+        },
+        "rubric": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+        },
+        "answer": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "tags": { "type": "array", "maxItems": 10, "items": { "$ref": "#/$defs/slug", "maxLength": 40 } },
+        "prerequisites": { "type": "array", "maxItems": 5, "items": { "$ref": "#/$defs/slug" } },
+        "references": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "url"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "url": { "type": "string", "pattern": "^https://", "maxLength": 500 }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "track": { "const": "sql" } } },
+          "then": { "required": ["dialect"] },
+          "else": { "properties": { "dialect": false } }
+        },
+        {
+          "if": { "properties": { "track": { "const": "typescript" } } },
+          "then": { "required": ["runtime"] }
+        },
+        {
+          "if": { "properties": { "format": { "enum": ["codeReading", "debugging"] } } },
+          "then": { "properties": { "prompt": { "pattern": "```" } } }
+        },
+        {
+          "if": { "properties": { "format": { "enum": ["singleChoice", "multipleChoice"] } } },
+          "then": { "required": ["options"] }
+        },
+        {
+          "if": { "properties": { "format": { "const": "written" } } },
+          "then": { "properties": { "options": false } }
+        },
+        {
+          "if": { "required": ["options"] },
+          "then": { "properties": { "rubric": false } },
+          "else": { "required": ["rubric", "answer"] }
+        },
+        {
+          "if": { "required": ["options"], "properties": { "format": { "const": "multipleChoice" } } },
+          "then": {
+            "properties": {
+              "options": { "contains": { "$ref": "#/$defs/correct" }, "minContains": 2, "not": { "items": { "$ref": "#/$defs/correct" } } }
+            }
+          },
+          "else": {
+            "properties": { "options": { "contains": { "$ref": "#/$defs/correct" }, "minContains": 1, "maxContains": 1 } }
+          }
+        }
+      ]
+    },
+    "correct": { "required": ["correct"], "properties": { "correct": { "const": true } } }
+  }
+}

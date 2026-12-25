@@ -1,8 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
+import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { promisify } from 'node:util'
 
 export const password = 'correct horse battery'
 export const newEmail = () => `e2e-${randomUUID()}@example.com`
@@ -59,4 +61,40 @@ export async function expectSoundPage(page: Page) {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow, 'horizontal overflow').toBeLessThanOrEqual(0)
+}
+
+const api = join(import.meta.dirname, '../../FullStackInterview.Api')
+
+/** Administrator access can only come from the operator command, so this runs it. */
+export async function signUpAdmin(page: Page) {
+  const email = await signUp(page)
+  await finishSetup(page)
+  const dll = join(api, 'bin/Debug/net10.0/FullStackInterview.Api.dll')
+  await promisify(execFile)('dotnet', [dll, 'grant-admin', email], {
+    cwd: api,
+    env: {
+      ...process.env,
+      ASPNETCORE_ENVIRONMENT: 'Development',
+      ConnectionStrings__Default: `Data Source=${join(process.env.FSI_E2E_DIR ?? '', 'e2e.db')}`,
+    },
+  })
+  await page.context().clearCookies()
+  await page.goto('/login')
+  await signIn(page, email)
+  await expect(page.getByRole('heading', { name: 'Your interview prep' })).toBeVisible()
+  return email
+}
+
+/** The example questions, with ids, titles and a tag that only this test uses. */
+export function exampleQuestions() {
+  const id = randomUUID().slice(0, 8)
+  const file = JSON.parse(readFileSync(join(api, '../../content/schema/example.json'), 'utf8')) as {
+    questions: { id: string; title: string; tags: string[] }[]
+  }
+  for (const question of file.questions) {
+    question.id += `-${id}`
+    question.title += ` ${id}`
+    question.tags = [`tag-${id}`]
+  }
+  return { id, buffer: Buffer.from(JSON.stringify(file)) }
 }

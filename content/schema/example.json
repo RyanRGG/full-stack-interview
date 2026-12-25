@@ -1,0 +1,84 @@
+{
+  "$schema": "./questions.v1.schema.json",
+  "schemaVersion": 1,
+  "questions": [
+    {
+      "id": "example-single-choice",
+      "version": 1,
+      "reviewState": "draft",
+      "origin": "human",
+      "track": "javascript",
+      "topic": "js-arrays-objects",
+      "level": "junior",
+      "difficulty": 1,
+      "format": "singleChoice",
+      "title": "Example fixture: array length",
+      "prompt": "This is a test fixture, not learning content.\n\nWhat is `[1, 2].length`?",
+      "hint": "FIXTURE-HINT Count the items.",
+      "options": [
+        { "text": "1", "rationale": "FIXTURE-SECRET-REASON There are two items." },
+        { "text": "2", "correct": true }
+      ],
+      "explanation": "FIXTURE-SECRET-EXPLANATION The array has two items.",
+      "tags": ["fixture"],
+      "prerequisites": ["js-scope-coercion"],
+      "references": [{ "title": "FIXTURE-SECRET-REFERENCE", "url": "https://example.com/" }]
+    },
+    {
+      "id": "example-multiple-choice",
+      "version": 1,
+      "reviewState": "draft",
+      "origin": "human",
+      "track": "typescript",
+      "topic": "ts-types-interfaces",
+      "level": "mid",
+      "difficulty": 2,
+      "format": "multipleChoice",
+      "runtime": "TypeScript 6, strict",
+      "title": "Example fixture: primitive types",
+      "prompt": "This is a test fixture, not learning content.\n\nWhich of these are primitive types?",
+      "options": [
+        { "text": "`string`", "correct": true },
+        { "text": "`number`", "correct": true },
+        { "text": "`Date`", "rationale": "FIXTURE-SECRET-REASON It is an object type." }
+      ],
+      "explanation": "FIXTURE-SECRET-EXPLANATION `Date` is an object type.",
+      "tags": ["fixture"]
+    },
+    {
+      "id": "example-debugging",
+      "version": 1,
+      "reviewState": "draft",
+      "origin": "human",
+      "track": "csharp-dotnet",
+      "topic": "csharp-async",
+      "level": "senior",
+      "difficulty": 3,
+      "format": "debugging",
+      "title": "Example fixture: a blocking call",
+      "prompt": "This is a test fixture, not learning content.\n\nWhat is wrong here?\n\n```csharp\nvar text = client.GetStringAsync(url).Result;\n```",
+      "rubric": ["FIXTURE-SECRET-RUBRIC Finds the blocking call.", "Replaces it with await."],
+      "answer": "FIXTURE-SECRET-ANSWER Use `await`.",
+      "explanation": "FIXTURE-SECRET-EXPLANATION `Result` blocks the thread.",
+      "tags": ["fixture"]
+    },
+    {
+      "id": "example-written",
+      "version": 1,
+      "reviewState": "draft",
+      "origin": "human",
+      "track": "sql",
+      "topic": "sql-joins",
+      "level": "staff",
+      "difficulty": 5,
+      "format": "written",
+      "dialect": "postgresql",
+      "title": "Example fixture: choosing a join",
+      "prompt": "This is a test fixture, not learning content.\n\nWhen would you use a left join?",
+      "rubric": ["FIXTURE-SECRET-RUBRIC Keeps unmatched rows.", "Gives a use for them."],
+      "answer": "FIXTURE-SECRET-ANSWER When unmatched rows must stay.",
+      "explanation": "FIXTURE-SECRET-EXPLANATION A left join keeps every row on the left.",
+      "tags": ["fixture"]
+    }
+  ]
+}

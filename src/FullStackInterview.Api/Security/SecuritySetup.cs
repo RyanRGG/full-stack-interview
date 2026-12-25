@@ -100,6 +100,16 @@ public static class SecuritySetup
             "base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
         headers.XContentTypeOptions = "nosniff";
         headers["Referrer-Policy"] = "no-referrer";
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            // Private data and revealed answers stay out of caches.
+            context.Response.OnStarting(() =>
+            {
+                headers.CacheControl = headers.CacheControl.Count > 0 ? headers.CacheControl : "no-store";
+                return Task.CompletedTask;
+            });
+        }
+
         return next(context);
     });
 

@@ -70,7 +70,7 @@ export function AppShell() {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  isActive || (item.icon === 'more' && underMore.includes(pathname)) ? 'active' : ''
+                  isActive || (item.icon === 'more' && underMore.some((path) => pathname.startsWith(path))) ? 'active' : ''
                 }
               >
                 <Icon name={item.icon} />

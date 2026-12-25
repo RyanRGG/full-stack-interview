@@ -1,4 +1,6 @@
 using FullStackInterview.Domain.Curriculum;
+using FullStackInterview.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -34,7 +36,7 @@ public static class DatabaseSetup
         return services;
     }
 
-    /// <summary>Applies pending migrations, then adds any launch tracks and topics that are missing.</summary>
+    /// <summary>Applies pending migrations, then adds whatever is missing of the launch tracks, topics and Admin role.</summary>
     public static async Task MigrateAndSeedAsync(this AppDbContext db, CancellationToken cancellationToken = default)
     {
         await db.Database.MigrateAsync(cancellationToken);
@@ -51,6 +53,17 @@ public static class DatabaseSetup
             // Add only what is absent, so later edits to names or order are never overwritten.
             var slugs = stored.Topics.Select(t => t.Slug).ToHashSet();
             stored.Topics.AddRange(skill.Topics.Where(t => !slugs.Contains(t.Slug)));
+        }
+
+        // Created here rather than on first use, so that two operators cannot both create it.
+        if (!await db.Roles.AnyAsync(r => r.Name == Roles.Admin, cancellationToken))
+        {
+            db.Roles.Add(new IdentityRole<Guid>(Roles.Admin)
+            {
+                Id = Guid.NewGuid(),
+                NormalizedName = Roles.Admin.ToUpperInvariant(),
+                ConcurrencyStamp = Guid.NewGuid().ToString(),
+            });
         }
 
         await db.SaveChangesAsync(cancellationToken);

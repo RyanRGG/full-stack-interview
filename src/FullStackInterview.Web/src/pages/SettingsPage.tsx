@@ -33,7 +33,7 @@ export function SettingsPage() {
       </section>
       <section className="panel" aria-labelledby="data">
         <h2 id="data">Your data</h2>
-        <p>We store your email address, a hash of your password, and the preferences on this page.</p>
+        <p>We store your email address, a hash of your password, your bookmarks, and the preferences on this page.</p>
         <a className="button button-quiet" href="/api/account/export" download>
           Download your data
         </a>
@@ -154,7 +154,7 @@ function DeleteAccount() {
   })
   return (
     <details>
-      <summary>Delete your account</summary>
+      <summary className="danger">Delete your account</summary>
       <form onSubmit={onSubmit(remove.isPending, (form) => remove.mutate(String(form.get('password'))))}>
         <p>This permanently deletes your account and preferences. It can't be undone.</p>
         <Field

@@ -1,3 +1,5 @@
+using System.Text.Json;
+using FullStackInterview.Api.Features;
 using FullStackInterview.Infrastructure.Data;
 using FullStackInterview.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -29,8 +31,12 @@ public static class AdminCommands
                 return await SetAdminAsync(scope.ServiceProvider, email, grant: true);
             case ("revoke-admin", [var email]):
                 return await SetAdminAsync(scope.ServiceProvider, email, grant: false);
+            case ("import-questions", [var path]):
+                return await ImportQuestionsAsync(scope.ServiceProvider, path, dryRun: false);
+            case ("import-questions", [var path, "--dry-run"]):
+                return await ImportQuestionsAsync(scope.ServiceProvider, path, dryRun: true);
             default:
-                Console.Error.WriteLine("Usage: migrate | grant-admin <email> | revoke-admin <email>");
+                Console.Error.WriteLine("Usage: migrate | grant-admin <email> | revoke-admin <email> | import-questions <path> [--dry-run]");
                 return 2;
         }
     }
@@ -63,6 +69,50 @@ public static class AdminCommands
         }
 
         Console.WriteLine(grant ? "Administrator access granted." : "Administrator access revoked.");
+        return 0;
+    }
+
+    /// <summary>Imports one JSON file, or every JSON file in a folder, as drafts.</summary>
+    public static async Task<int> ImportQuestionsAsync(IServiceProvider services, string path, bool dryRun)
+    {
+        var paths = Directory.Exists(path) ? Directory.GetFiles(path, "*.json").Order().ToArray() : [path];
+        var files = new List<ImportFile>();
+        foreach (var file in paths)
+        {
+            try
+            {
+                await using var stream = File.OpenRead(file);
+                files.Add(new ImportFile(Path.GetFileName(file), await JsonSerializer.DeserializeAsync<JsonElement>(stream)));
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+            {
+                Console.Error.WriteLine($"{file}: {error.Message}");
+                return 1;
+            }
+        }
+
+        if (files.Count == 0)
+        {
+            Console.Error.WriteLine("That folder has no JSON files.");
+            return 1;
+        }
+
+        var report = await QuestionImporter.ImportAsync(
+            services.GetRequiredService<AppDbContext>(), files, dryRun, actor: null,
+            services.GetRequiredService<TimeProvider>().GetUtcNow(), CancellationToken.None);
+        foreach (var error in report.Errors)
+        {
+            Console.Error.WriteLine($"{error.Location} ({error.Id ?? "no id"}), {error.Field}: {error.Message}");
+        }
+
+        if (report.Errors.Count > 0)
+        {
+            Console.Error.WriteLine("Nothing was imported.");
+            return 1;
+        }
+
+        Console.WriteLine($"{(dryRun ? "Dry run, nothing saved. " : "")}New: {report.Created.Count}. " +
+            $"New versions: {report.NewVersions.Count}. Unchanged: {report.Unchanged.Count}.");
         return 0;
     }
 

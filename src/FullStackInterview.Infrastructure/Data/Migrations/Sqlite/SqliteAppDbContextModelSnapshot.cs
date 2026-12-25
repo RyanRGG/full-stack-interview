@@ -131,6 +131,177 @@ namespace FullStackInterview.Infrastructure.Data.Migrations.Sqlite
                     b.ToTable("UserSkill");
                 });
 
+            modelBuilder.Entity("FullStackInterview.Domain.Questions.Bookmark", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId", "QuestionId");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("Bookmarks");
+                });
+
+            modelBuilder.Entity("FullStackInterview.Domain.Questions.Question", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("Questions");
+                });
+
+            modelBuilder.Entity("FullStackInterview.Domain.Questions.QuestionEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VersionId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("VersionId");
+
+                    b.ToTable("QuestionEvent");
+                });
+
+            modelBuilder.Entity("FullStackInterview.Domain.Questions.QuestionVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Answer")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Dialect")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Explanation")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Format")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Hint")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ImportHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("Prerequisites")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Prompt")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Runtime")
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SearchText")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("Tags")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TopicId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TopicId");
+
+                    b.HasIndex("QuestionId", "Number")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "TopicId");
+
+                    b.HasIndex(new[] { "QuestionId" }, "IX_QuestionVersions_OneOpen")
+                        .IsUnique()
+                        .HasFilter("\"Status\" IN ('Draft', 'InReview')");
+
+                    b.HasIndex(new[] { "QuestionId" }, "IX_QuestionVersions_OnePublished")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'Published'");
+
+                    b.ToTable("QuestionVersions");
+                });
+
             modelBuilder.Entity("FullStackInterview.Infrastructure.Identity.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -344,11 +515,13 @@ namespace FullStackInterview.Infrastructure.Data.Migrations.Sqlite
 
             modelBuilder.Entity("FullStackInterview.Domain.Curriculum.Topic", b =>
                 {
-                    b.HasOne("FullStackInterview.Domain.Curriculum.Skill", null)
+                    b.HasOne("FullStackInterview.Domain.Curriculum.Skill", "Skill")
                         .WithMany("Topics")
                         .HasForeignKey("SkillId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Skill");
                 });
 
             modelBuilder.Entity("FullStackInterview.Domain.Profiles.UserProfile", b =>
@@ -375,6 +548,135 @@ namespace FullStackInterview.Infrastructure.Data.Migrations.Sqlite
                         .IsRequired();
 
                     b.Navigation("Skill");
+                });
+
+            modelBuilder.Entity("FullStackInterview.Domain.Questions.Bookmark", b =>
+                {
+                    b.HasOne("FullStackInterview.Domain.Questions.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FullStackInterview.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("FullStackInterview.Domain.Questions.QuestionEvent", b =>
+                {
+                    b.HasOne("FullStackInterview.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("FullStackInterview.Domain.Questions.QuestionVersion", null)
+                        .WithMany("Events")
+                        .HasForeignKey("VersionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FullStackInterview.Domain.Questions.QuestionVersion", b =>
+                {
+                    b.HasOne("FullStackInterview.Domain.Questions.Question", "Question")
+                        .WithMany("Versions")
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FullStackInterview.Domain.Curriculum.Topic", "Topic")
+                        .WithMany()
+                        .HasForeignKey("TopicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsMany("FullStackInterview.Domain.Questions.AnswerOption", "Options", b1 =>
+                        {
+                            b1.Property<int>("QuestionVersionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAddOrUpdate();
+
+                            b1.Property<bool>("Correct");
+
+                            b1.Property<string>("Rationale");
+
+                            b1.Property<string>("Text")
+                                .IsRequired();
+
+                            b1.HasKey("QuestionVersionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("QuestionVersions");
+
+                            b1
+                                .ToJson("Options")
+                                .HasColumnType("TEXT");
+
+                            b1.WithOwner()
+                                .HasForeignKey("QuestionVersionId");
+                        });
+
+                    b.OwnsMany("FullStackInterview.Domain.Questions.Reference", "References", b1 =>
+                        {
+                            b1.Property<int>("QuestionVersionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAddOrUpdate();
+
+                            b1.Property<string>("Title")
+                                .IsRequired();
+
+                            b1.Property<string>("Url")
+                                .IsRequired();
+
+                            b1.HasKey("QuestionVersionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("QuestionVersions");
+
+                            b1
+                                .ToJson("References")
+                                .HasColumnType("TEXT");
+
+                            b1.WithOwner()
+                                .HasForeignKey("QuestionVersionId");
+                        });
+
+                    b.OwnsMany("FullStackInterview.Domain.Questions.RubricCriterion", "Rubric", b1 =>
+                        {
+                            b1.Property<int>("QuestionVersionId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAddOrUpdate();
+
+                            b1.Property<string>("Text")
+                                .IsRequired();
+
+                            b1.HasKey("QuestionVersionId", "__synthesizedOrdinal");
+
+                            b1.ToTable("QuestionVersions");
+
+                            b1
+                                .ToJson("Rubric")
+                                .HasColumnType("TEXT");
+
+                            b1.WithOwner()
+                                .HasForeignKey("QuestionVersionId");
+                        });
+
+                    b.Navigation("Options");
+
+                    b.Navigation("Question");
+
+                    b.Navigation("References");
+
+                    b.Navigation("Rubric");
+
+                    b.Navigation("Topic");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -436,6 +738,16 @@ namespace FullStackInterview.Infrastructure.Data.Migrations.Sqlite
             modelBuilder.Entity("FullStackInterview.Domain.Profiles.UserProfile", b =>
                 {
                     b.Navigation("Skills");
+                });
+
+            modelBuilder.Entity("FullStackInterview.Domain.Questions.Question", b =>
+                {
+                    b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("FullStackInterview.Domain.Questions.QuestionVersion", b =>
+                {
+                    b.Navigation("Events");
                 });
 
             modelBuilder.Entity("FullStackInterview.Infrastructure.Identity.AppUser", b =>

@@ -13,8 +13,14 @@
 - **Headers:** a Content Security Policy without inline scripts, `nosniff`, no framing, no referrer.
 - **Learner data:** self-service export and deletion, with a password check for deletion.
 
+- **Answer keys:** drafts and keys are limited to administrators. Learners get an answer only by asking for it, for a
+  published question. API responses are not cached.
+- **Question text:** shown as plain text with simple formatting, never as HTML. References must use https.
+- **Publishing:** needs the Admin role and five confirmed checks. An import cannot publish.
+
 ## Before a public launch
 
+- [ ] Phase 3: refuse a study reveal while the same question is in the learner's open assessment.
 - [ ] Choose an email provider; set up SPF, DKIM and DMARC; test confirmation and reset messages.
 - [ ] Behind a proxy, set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`. Otherwise all visitors share one rate limit.
       Make sure the app can be reached only through that proxy, because the setting trusts the header it sends.

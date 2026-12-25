@@ -38,7 +38,7 @@ test('a new learner signs up, sets preferences, and finds them again after signi
 })
 
 test('signed-out visitors cannot reach private pages or data', async ({ page, request }) => {
-  for (const path of ['/', '/study', '/settings', '/admin']) {
+  for (const path of ['/', '/study/questions', '/settings', '/admin/questions']) {
     await page.goto(path)
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
   }

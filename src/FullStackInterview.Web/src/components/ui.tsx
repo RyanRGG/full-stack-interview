@@ -1,5 +1,5 @@
 import { useId, type ComponentProps, type FormEvent, type ReactNode } from 'react'
-import { ApiError } from '../lib/api'
+import { ApiError, type Page } from '../lib/api'
 
 export function Loading({ label = 'Loading' }: { label?: string }) {
   return (
@@ -53,6 +53,70 @@ export function Field({ label, hint, error, ...input }: FieldProps) {
         </p>
       )}
     </div>
+  )
+}
+
+type SelectProps = ComponentProps<'select'> & { label: string; error?: string; options: [value: string, name: string][] }
+
+export function Select({ label, error, options, ...select }: SelectProps) {
+  const id = useId()
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} aria-invalid={error ? true : undefined} aria-describedby={error && `${id}-error`} {...select}>
+        {options.map(([value, name]) => (
+          <option key={value} value={value}>
+            {name}
+          </option>
+        ))}
+      </select>
+      {error && (
+        <p className="field-error" id={`${id}-error`}>
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+type TextAreaProps = ComponentProps<'textarea'> & { label: string; hint?: ReactNode; error?: string }
+
+export function TextArea({ label, hint, error, ...area }: TextAreaProps) {
+  const id = useId()
+  const described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ')
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {hint && (
+        <p className="hint" id={`${id}-hint`}>
+          {hint}
+        </p>
+      )}
+      <textarea id={id} aria-invalid={error ? true : undefined} aria-describedby={described || undefined} {...area} />
+      {error && (
+        <p className="field-error" id={`${id}-error`}>
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export function Pager({ page, onPage }: { page: Page<unknown>; onPage: (page: number) => void }) {
+  const last = Math.max(1, Math.ceil(page.total / page.pageSize))
+  if (last === 1 && page.page === 1) return null
+  return (
+    <nav className="pager" aria-label="Pages">
+      <button type="button" className="button button-quiet" disabled={page.page <= 1} onClick={() => onPage(page.page - 1)}>
+        Previous
+      </button>
+      <span>
+        Page {page.page} of {last}
+      </span>
+      <button type="button" className="button button-quiet" disabled={page.page >= last} onClick={() => onPage(page.page + 1)}>
+        Next
+      </button>
+    </nav>
   )
 }
 

@@ -27,7 +27,7 @@ test('setup is accessible and fits the screen', async ({ page }, info) => {
 
 // Two shorter tests, so that they can run at the same time.
 for (const paths of [
-  ['', 'study', 'study/csharp-dotnet', 'settings'],
+  ['', 'study', 'study/csharp-dotnet', 'study/questions', 'settings'],
   ['practice', 'coding', 'mock-interviews', 'progress', 'more'],
 ]) {
   test(`private pages are accessible and fit the screen: ${paths.join(' ')}`, async ({ page }, info) => {

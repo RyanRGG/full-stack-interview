@@ -1,17 +1,60 @@
-import { MutationCache, QueryCache, QueryClient, queryOptions, useQueryClient } from '@tanstack/react-query'
-import { ApiError, get, getSession, type AdminSummary, type Preferences, type Skill } from './api'
+import {
+  keepPreviousData,
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  queryOptions,
+  useQueryClient,
+} from '@tanstack/react-query'
+import {
+  ApiError,
+  get,
+  getSession,
+  type AdminQuestion,
+  type AdminQuestionRow,
+  type AdminSummary,
+  type Page,
+  type Preferences,
+  type QuestionRow,
+  type Skill,
+  type StudyQuestion,
+} from './api'
 
 export const sessionQuery = queryOptions({ queryKey: ['session'], queryFn: getSession, staleTime: 5 * 60_000 })
 export const profileQuery = queryOptions({ queryKey: ['profile'], queryFn: () => get<Preferences>('/api/profile') })
 export const skillsQuery = queryOptions({
   queryKey: ['skills'],
   queryFn: () => get<Skill[]>('/api/skills'),
-  staleTime: Infinity,
+  staleTime: 60_000,
 })
 export const adminQuery = queryOptions({
-  queryKey: ['admin'],
+  queryKey: ['admin', 'summary'],
   queryFn: () => get<AdminSummary>('/api/admin/summary'),
 })
+
+/** Query keys start with "questions" or "admin", so a change can refresh everything that it affects. */
+export const questionsQuery = (search: string) =>
+  queryOptions({
+    queryKey: ['questions', 'list', search],
+    queryFn: () => get<Page<QuestionRow>>(`/api/questions?${search}`),
+    placeholderData: keepPreviousData,
+  })
+export const questionQuery = (key: string) =>
+  queryOptions({
+    queryKey: ['questions', 'one', key],
+    queryFn: () => get<StudyQuestion>(`/api/questions/${encodeURIComponent(key)}`),
+  })
+export const adminQuestionsQuery = (search: string) =>
+  queryOptions({
+    queryKey: ['admin', 'questions', search],
+    queryFn: () => get<Page<AdminQuestionRow>>(`/api/admin/questions?${search}`),
+    placeholderData: keepPreviousData,
+  })
+export const adminQuestionQuery = (key: string) =>
+  queryOptions({
+    queryKey: ['admin', 'question', key],
+    queryFn: () => get<AdminQuestion>(`/api/admin/questions/${encodeURIComponent(key)}`),
+  })
 
 export function createQueryClient() {
   // If a session has ended, re-reading it sends the visitor to the sign-in page.
